@@ -1,0 +1,14 @@
+# 의존성 버전 올림 PR을 주 1회 자동으로 연다.
+# 큰 버전(major) 올림은 받지 않는다.
+# 공용 검사 워크플로의 액션 고정 SHA를 올린다.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "ci"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

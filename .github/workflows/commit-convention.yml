@@ -1,0 +1,65 @@
+# 저장소 안 위치: Devsift/.github 저장소의 .github/workflows/commit-convention.yml
+# 커밋 메시지와 PR 제목이 규칙을 따르는지 검사한다.
+# 규칙: https://github.com/Devsift/.github/blob/main/CONTRIBUTING.md
+# 다른 저장소는 이 워크플로를 부르는 파일 하나만 두고, 검사 설정은 이 저장소 루트의 commitlint.config.mjs 하나다.
+# workflow_call: 다른 저장소가 부를 때. pull_request·push: 이 저장소 자신의 PR과 main을 검사할 때.
+name: commit-convention
+
+on:
+  workflow_call:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  commitlint:
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    env:
+      COMMITLINT: npx --yes -p @commitlint/cli@21.3.0 -p @commitlint/config-conventional@21.3.0 commitlint --config .devsift/commitlint.config.mjs
+      NPM_CONFIG_IGNORE_SCRIPTS: "true"
+      # commitlint 버전은 Dependabot이 올리지 않는다. 직접 올릴 때 이 날짜도 같이 올린다.
+      NPM_CONFIG_BEFORE: "2026-11-29T00:00:00Z"
+    steps:
+      # 검사할 저장소의 전체 이력. 불렸을 때도 github 컨텍스트는 부른 쪽 것이라 기본값이 부른 저장소다.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # 검사 설정: 이 워크플로와 같은 커밋의 Devsift/.github를 .devsift 폴더로 받는다.
+      # 위 checkout 다음에 둔다. 순서를 바꾸면 위 checkout이 작업 폴더를 비우면서 이 폴더도 지운다.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .devsift
+          persist-credentials: false
+
+      # Dependabot이 연 PR의 제목은 검사하지 않는다. 그 PR의 커밋은 commitlint.config.mjs의 ignores가 건너뛴다.
+      - name: PR 제목
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' }}
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | $COMMITLINT
+
+      # 범위의 시작은 지금의 base 브랜치(origin/main)다.
+      # base.sha는 PR을 만든 때에 고정돼서, 그 뒤 main에 들어온 남의 커밋까지 검사하게 된다.
+      - name: PR의 모든 커밋
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: $COMMITLINT --from "origin/$BASE_REF" --to "$HEAD_SHA" --verbose
+
+      # PR 없이 main에 바로 들어온 커밋(직접 push, 웹 편집)을 나중에라도 빨간 X로 드러낸다.
+      - name: main에 들어온 커밋
+        if: ${{ github.event_name == 'push' }}
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+        run: $COMMITLINT --from "$BEFORE_SHA" --to "$AFTER_SHA" --verbose
