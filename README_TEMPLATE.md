@@ -27,3 +27,7 @@
 ```sh
 {{종료 명령}}
 ```
+
+## 기여
+
+브랜치, 커밋, PR, 병합 규칙은 조직의 [기여 안내](https://github.com/Devsift/.github/blob/main/CONTRIBUTING.md)를 따른다.
