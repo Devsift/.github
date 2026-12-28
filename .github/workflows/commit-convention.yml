@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   commitlint:
-    runs-on: ubuntu-slim
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-slim' }}
     timeout-minutes: 5
     env:
       COMMITLINT: npx --yes -p @commitlint/cli@21.3.0 -p @commitlint/config-conventional@21.3.0 commitlint --config .devsift/commitlint.config.mjs
