@@ -17,7 +17,8 @@ permissions:
 
 jobs:
   commitlint:
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-slim' }}
+    # 짧은 검사가 긴 시험을 기다리지 않게 CI_LIGHT_RUNNER를 먼저 보고, 없으면 CI_RUNNER를 본다.
+    runs-on: ${{ vars.CI_LIGHT_RUNNER || vars.CI_RUNNER || 'ubuntu-slim' }}
     timeout-minutes: 5
     env:
       COMMITLINT: npx --yes -p @commitlint/cli@21.3.0 -p @commitlint/config-conventional@21.3.0 commitlint --config .devsift/commitlint.config.mjs
