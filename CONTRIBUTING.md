@@ -2,7 +2,7 @@
 
 [작업 흐름](#작업-흐름) · [커밋 메시지](#커밋-메시지) · [브랜치와 PR](#브랜치와-pr) · [검사가 빨간색일 때](#검사가-빨간색일-때) · [push 전에 미리 보기 (선택)](#push-전에-미리-보기-선택) · [검사가 보지 않는 것](#검사가-보지-않는-것) · [예](#예)
 
-Devsift 조직의 저장소에 적용한다. 자동 검사(`commit-convention`)가 있는 저장소(7개): .github, CORE-BE, CORE-FE, SSO, GATEWAY, INFRA, SYSTEM-TEST.
+Devsift 조직의 저장소에 적용한다. 자동 검사(`commit-convention`)가 있는 저장소(9개): .github, CORE-BE, CORE-FE, SSO, GATEWAY, INFRA, SYSTEM-TEST, STREAM, CONTENT-BE.
 
 - 검사는 `.github` 저장소의 공용 워크플로가 한다.
 - 검사 설정(`commitlint.config.mjs`)도 `.github`에만 있다.
@@ -10,8 +10,7 @@ Devsift 조직의 저장소에 적용한다. 자동 검사(`commit-convention`)�
   - 위치: `.github/workflows/commit-convention.yml`
 - 규칙을 바꿀 때는 `.github`에서 PR로 고친다. 병합하면 모든 저장소에 함께 적용된다.
 
-CONTENT-BE·STREAM은 지금 범위 밖이라 검사가 없다.
-범위에 들어오면 그 저장소를 처음 채우는 작업에서 같은 호출 파일을 넣는다.
+검사가 아직 없는 저장소(지금은 CONTENT-FE)는 처음 채우는 작업에서 같은 호출 파일을 넣는다.
 
 - 기반: [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/), commitlint 표준 규칙(`@commitlint/config-conventional`), git의 제목 관례(짧게, 마침표 없음, 빈 줄 뒤 본문).
 - 팀이 더한 규칙: 한국어 명사형 요약, 제목에 카드 번호 금지(꼬리말 `Refs:`로), `BREAKING-CHANGE` 하이픈 표기, main 직접 push 금지.
